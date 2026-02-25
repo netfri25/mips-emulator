@@ -1,0 +1,243 @@
+#include "cpu.h"
+#include "instruction.h"
+
+#include <string.h>
+#include <assert.h>
+
+
+void cpu_init(struct Cpu* self, uint8_t* memory) {
+    memset(self, 0, sizeof *self);
+    self->memory = memory;
+}
+
+#define R_INST(_name) static inline void cpu_execute_r_##_name(struct Cpu* cpu, struct Register* rs, struct Register* rt, struct Register* rd, uint8_t shamt, enum Funct funct)
+#define J_INST(_name) static inline void cpu_execute_j_##_name(struct Cpu* cpu, uint32_t address)
+#define I_INST(_name) static inline void cpu_execute_i_##_name(struct Cpu* cpu, struct Register* rs, struct Register* rt, uint16_t imm)
+
+// TODO: CPU exceptions
+// TODO: sllv, srlv, srav
+// TODO: lh, lw
+
+
+R_INST(add) {
+    rd->as.i32 = rs->as.i32 + rt->as.i32;
+}
+
+R_INST(addu) {
+    rd->as.u32 = rs->as.u32 + rt->as.u32;
+}
+
+R_INST(and) {
+    rd->as.u32 = rs->as.u32 & rt->as.u32;
+}
+
+R_INST(div) {
+    cpu->hilo.lo.as.i32 = rs->as.i32 / rt->as.i32;
+    cpu->hilo.hi.as.i32 = rs->as.i32 % rt->as.i32;
+}
+
+R_INST(divu) {
+    cpu->hilo.lo.as.u32 = rs->as.u32 / rt->as.u32;
+    cpu->hilo.hi.as.u32 = rs->as.u32 % rt->as.u32;
+}
+
+R_INST(jalr) {}
+
+R_INST(jr) {}
+
+R_INST(mfhi) {
+    rd->as.u32 = cpu->hilo.hi.as.u32;
+}
+
+R_INST(mthi) {
+    assert(false && "find this instruction");
+}
+
+R_INST(mflo) {
+    rd->as.u32 = cpu->hilo.lo.as.u32;
+}
+
+R_INST(mtlo) {
+    assert(false && "find this instruction");
+}
+
+R_INST(mult) {
+    cpu->hilo.as_u64 = (uint64_t) rs->as.u32 * (uint64_t) rt->as.u32;
+}
+
+R_INST(multu) {
+    cpu->hilo.as_i64 = (int64_t) rs->as.i32 * (int64_t) rt->as.i32;
+}
+
+R_INST(nor) {
+    rd->as.u32 = ~(rs->as.u32 | rt->as.u32);
+}
+
+R_INST(xor) {
+    rd->as.u32 = rs->as.u32 ^ rt->as.u32;
+}
+
+R_INST(or) {
+    rd->as.u32 = rs->as.u32 | rt->as.u32;
+}
+
+R_INST(slt) {
+    rd->as.i32 = rs->as.i32 < rt->as.i32;
+}
+
+R_INST(sltu) {
+    rd->as.u32 = rs->as.u32 < rt->as.u32;
+}
+
+R_INST(sll) {
+    rd->as.u32 = rt->as.u32 << shamt;
+}
+
+R_INST(srl) {
+    rd->as.u32 = rt->as.u32 >> shamt;
+}
+
+R_INST(sra) {
+    rd->as.i32 = rt->as.i32 >> shamt;
+}
+
+R_INST(sub) {
+    rd->as.i32 = rs->as.i32 - rt->as.i32;
+}
+
+R_INST(subu) {
+    rd->as.u32 = rs->as.u32 - rt->as.u32;
+}
+
+
+
+
+J_INST(j) {
+    cpu->pc.as.u32 = (cpu->pc.as.u32 & 0xf0000000) | address << 2;
+}
+
+J_INST(jal) {
+}
+
+
+
+I_INST(addi) {
+    rt->as.i32 = rs->as.i32 + (int32_t) *(int16_t*)&imm;
+}
+
+I_INST(addiu) {
+    rt->as.u32 = rs->as.u32 + (uint32_t) imm;
+}
+
+I_INST(andi) {
+    rt->as.u32 = rs->as.u32 & imm;
+}
+
+I_INST(beq) {
+}
+
+I_INST(blez) {}
+
+I_INST(bne) {}
+
+I_INST(bgtz) {}
+
+I_INST(lb) {
+    rt->as.i32 = *(int8_t*)(cpu->memory + rs->as.u32 + imm);
+}
+
+I_INST(lbu) {
+    rt->as.u32 = *(uint8_t*)(cpu->memory + rs->as.u32 + imm);
+}
+
+I_INST(lhu) {
+    rt->as.u32 = *(uint16_t*)(cpu->memory + rs->as.u32 + imm);
+}
+
+I_INST(lui) {
+    rt->as.u32 = (rt->as.u32 & 0x0000ffff) | (uint32_t)imm << 16;
+}
+
+I_INST(lw) {
+    rt->as.u32 = *(uint32_t*)(cpu->memory + rs->as.u32 + imm);
+}
+
+I_INST(ori) {
+    rt->as.u32 = rs->as.u32 | imm;
+}
+
+I_INST(sb) {
+    *(uint8_t*)(cpu->memory + rs->as.u32 + imm) = rt->as.u32;
+}
+
+I_INST(sh) {
+    *(uint16_t*)(cpu->memory + rs->as.u32 + imm) = rt->as.u32;
+}
+
+I_INST(slti) {
+    rt->as.u32 = rs->as.i32 < (int32_t) *(int16_t*)&imm;
+}
+
+I_INST(sltiu) {
+    rt->as.u32 = rs->as.u32 < (uint32_t) imm;
+}
+
+I_INST(sw) {
+    *(uint32_t*)(cpu->memory + rs->as.u32 + imm) = rt->as.u32;
+}
+
+
+#undef I_INST
+#undef J_INST
+#undef R_INST
+
+static inline void cpu_execute_r(struct Cpu* self, struct RInst inst) {
+    struct Register* rs = &self->registers[inst.rs];
+    struct Register* rt = &self->registers[inst.rt];
+    struct Register* rd = &self->registers[inst.rd];
+
+    switch (inst.funct) {
+#define INST_I(_name, _opcode, _funct)
+#define INST_J(_name, _opcode, _funct)
+#define INST_R(_name, _opcode, _funct) case Funct_##_name: cpu_execute_r_##_name(self, rs, rt, rd, inst.shamt, inst.funct); break;
+#define INST(_name, _type, _opcode, _funct) INST_##_type(_name, _opcode, _funct)
+INSTRUCTIONS
+#undef INST
+#undef INST_R
+#undef INST_J
+#undef INST_I
+    default: assert(false && "invalid R instruction");
+    }
+}
+
+static inline void cpu_execute_j(struct Cpu* self, struct JInst inst) {
+    switch (inst.opcode) {
+    case Opcode_j: cpu_execute_j_j(self, inst.address); break;
+    case Opcode_jal: cpu_execute_j_jal(self, inst.address); break;
+    default: assert(false && "invalid J instruction");
+    }
+}
+
+static inline void cpu_execute_i(struct Cpu* self, struct IInst inst) {
+    struct Register* rs = &self->registers[inst.rs];
+    struct Register* rt = &self->registers[inst.rt];
+
+    switch (inst.opcode) {
+#define INST_I(_name, _opcode, _funct) case Opcode_##_name: cpu_execute_i_##_name(self, rs, rt, inst.imm); break;
+#define INST_J(_name, _opcode, _funct)
+#define INST_R(_name, _opcode, _funct)
+#define INST(_name, _type, _opcode, _funct) INST_##_type(_name, _opcode, _funct)
+INSTRUCTIONS
+#undef INST
+#undef INST_R
+#undef INST_J
+#undef INST_I
+    default: assert(false && "invalid I instruction");
+    }
+}
+
+void cpu_execute(struct Cpu* self, struct Inst inst) {
+    if (opcode_is_r(inst.opcode))  cpu_execute_r(self, inst.r);
+    if (opcode_is_j(inst.opcode))  cpu_execute_j(self, inst.j);
+    else                           cpu_execute_i(self, inst.i);
+}
