@@ -90,6 +90,7 @@ struct RInst {
     enum RegId rs : 5;
     enum RegId rt : 5;
     enum RegId rd : 5;
+    uint8_t shamt : 5;
     enum Funct funct : 6;
 } __attribute__((packed));
 
