@@ -1,0 +1,9 @@
+CompileFlags:
+  Add:
+    - "-pedantic"
+    - "-Wall"
+    - "-Wextra"
+    - "-Wno-switch-enum"
+    - "-Wno-initializer-overrides"
+    - "-xc"
+    - "-std=c23"
