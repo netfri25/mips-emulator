@@ -29,7 +29,7 @@ int main(void) {
     putchar('\n');
 
     struct Inst inst_j = {
-        .j = (struct JInst) {
+        .j = {
             .opcode = Opcode_jal,
             .address = 0x1234567,
         }
