@@ -111,8 +111,7 @@ struct Inst {
 } __attribute__((packed));
 
 
-bool opcode_is_i(enum Opcode opcode);
-bool opcode_is_j(enum Opcode opcode);
 bool opcode_is_r(enum Opcode opcode);
+bool opcode_is_j(enum Opcode opcode);
 
 int print_inst(struct Inst inst);
