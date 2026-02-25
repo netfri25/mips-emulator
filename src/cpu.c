@@ -156,7 +156,7 @@ I_INST(lhu) {
 }
 
 I_INST(lui) {
-    rt->as.u32 = (rt->as.u32 & 0x0000ffff) | (uint32_t)inst.imm << 16;
+    rt->as.u32 = (uint32_t)inst.imm << 16;
 }
 
 I_INST(lw) {
