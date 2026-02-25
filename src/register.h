@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
 
 
@@ -42,6 +43,19 @@
     REG(sp,0x1d) \
     REG(fp,0x1e) \
     REG(ra,0x1f)
+
+
+#define REGISTERS_COUNT 32
+
+
+struct Register {
+    union {
+        uint8_t bytes[4];
+        float f32;
+        uint32_t u32;
+        int32_t i32;
+    } as;
+};
 
 
 enum RegId : uint16_t {
