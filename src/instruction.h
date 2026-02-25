@@ -50,7 +50,7 @@
     INST(subu,R,0x00,0x23) \
 
 
-enum Opcode : uint8_t {
+enum Opcode : uint16_t {
     Opcode_R = 0x00,
 #define INST_I(_name, _opcode, _funct) Opcode_##_name = _opcode,
 #define INST_J(_name, _opcode, _funct) INST_I(_name, _opcode, _funct)
@@ -90,7 +90,7 @@ struct RInst {
     enum RegId rs : 5;
     enum RegId rt : 5;
     enum RegId rd : 5;
-    uint8_t shamt : 5;
+    uint16_t shamt : 5;
     enum Funct funct : 6;
 } __attribute__((packed));
 
