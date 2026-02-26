@@ -156,24 +156,29 @@ I_INST(andi) {
     rt->as.u32 = rs->as.u32 & inst.imm;
 }
 
+static inline void cpu_jump_offset(struct Cpu* cpu, uint16_t imm) {
+    int32_t const offset = (int32_t) *(int16_t*)&imm << 2;
+    cpu->pc.as.i32 += offset - 4;
+}
+
 I_INST(beq) {
     // PC is already incremented by 4, so if jump then undo the increment
-    if (rs->as.u32 == rt->as.u32) cpu->pc.as.i32 += inst.imm - 4;
+    if (rs->as.u32 == rt->as.u32) cpu_jump_offset(cpu, inst.imm);
 }
 
 I_INST(blez) {
     // PC is already incremented by 4, so if jump then undo the increment
-    if (rs->as.u32 <= 0) cpu->pc.as.i32 += inst.imm - 4;
+    if (rs->as.i32 <= 0) cpu_jump_offset(cpu, inst.imm);
 }
 
 I_INST(bne) {
     // PC is already incremented by 4, so if jump then undo the increment
-    if (rs->as.u32 != rt->as.u32) cpu->pc.as.i32 += inst.imm - 4;
+    if (rs->as.u32 != rt->as.u32) cpu_jump_offset(cpu, inst.imm);
 }
 
 I_INST(bgtz) {
     // PC is already incremented by 4, so if jump then undo the increment
-    if (rs->as.u32 > 0) cpu->pc.as.i32 += inst.imm - 4;
+    if (rs->as.i32 > 0) cpu_jump_offset(cpu, inst.imm);
 }
 
 I_INST(lb) {
