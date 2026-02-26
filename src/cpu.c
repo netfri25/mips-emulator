@@ -10,9 +10,9 @@ void cpu_init(struct Cpu* self, uint8_t* memory) {
     self->memory = memory;
 }
 
-#define R_INST(_name) static inline void cpu_execute_r_##_name(struct Cpu* cpu, struct Register* rs, struct Register* rt, struct Register* rd, struct RInst inst)
-#define J_INST(_name) static inline void cpu_execute_j_##_name(struct Cpu* cpu, struct JInst inst)
-#define I_INST(_name) static inline void cpu_execute_i_##_name(struct Cpu* cpu, struct Register* rs, struct Register* rt, struct IInst inst)
+#define R_INST(_name) static inline void cpu_execute_R_##_name(struct Cpu* cpu, struct Register* rs, struct Register* rt, struct Register* rd, struct RInst inst)
+#define J_INST(_name) static inline void cpu_execute_J_##_name(struct Cpu* cpu, struct JInst inst)
+#define I_INST(_name) static inline void cpu_execute_I_##_name(struct Cpu* cpu, struct Register* rs, struct Register* rt, struct IInst inst)
 
 // TODO: CPU exceptions
 // TODO: sllv, srlv, srav
@@ -201,7 +201,7 @@ static inline void cpu_execute_r(struct Cpu* self, struct RInst inst) {
     switch (inst.funct) {
 #define INST_I(_name, _opcode, _funct)
 #define INST_J(_name, _opcode, _funct)
-#define INST_R(_name, _opcode, _funct) case Funct_##_name: cpu_execute_r_##_name(self, rs, rt, rd, inst); break;
+#define INST_R(_name, _opcode, _funct) case Funct_##_name: cpu_execute_R_##_name(self, rs, rt, rd, inst); break;
 #define INST(_name, _type, _opcode, _funct) INST_##_type(_name, _opcode, _funct)
 INSTRUCTIONS
 #undef INST
@@ -214,8 +214,8 @@ INSTRUCTIONS
 
 static inline void cpu_execute_j(struct Cpu* self, struct JInst inst) {
     switch (inst.opcode) {
-    case Opcode_j: cpu_execute_j_j(self, inst); break;
-    case Opcode_jal: cpu_execute_j_jal(self, inst); break;
+    case Opcode_j: cpu_execute_J_j(self, inst); break;
+    case Opcode_jal: cpu_execute_J_jal(self, inst); break;
     default: assert(false && "invalid J instruction");
     }
 }
@@ -225,7 +225,7 @@ static inline void cpu_execute_i(struct Cpu* self, struct IInst inst) {
     struct Register* rt = &self->registers[inst.rt];
 
     switch (inst.opcode) {
-#define INST_I(_name, _opcode, _funct) case Opcode_##_name: cpu_execute_i_##_name(self, rs, rt, inst); break;
+#define INST_I(_name, _opcode, _funct) case Opcode_##_name: cpu_execute_I_##_name(self, rs, rt, inst); break;
 #define INST_J(_name, _opcode, _funct)
 #define INST_R(_name, _opcode, _funct)
 #define INST(_name, _type, _opcode, _funct) INST_##_type(_name, _opcode, _funct)
