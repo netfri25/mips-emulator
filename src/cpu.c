@@ -9,7 +9,7 @@
 void cpu_init(struct Cpu* self, uint8_t* memory, uint32_t memory_size) {
     memset(self, 0, sizeof *self);
     self->memory = memory;
-    self->registers[Reg_sp].as.u32 = memory_size - 4;
+    self->registers[Reg_sp].as.u32 = memory_size;
 }
 
 
