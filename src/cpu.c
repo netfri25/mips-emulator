@@ -126,6 +126,9 @@ R_INST(subu) {
     rd->as.u32 = rs->as.u32 - rt->as.u32;
 }
 
+R_INST(sysc) {
+    assert(false && "todo");
+}
 
 
 
