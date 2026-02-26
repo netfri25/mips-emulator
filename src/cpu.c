@@ -157,13 +157,24 @@ I_INST(andi) {
 }
 
 I_INST(beq) {
+    // PC is already incremented by 4, so if jump then undo the increment
+    if (rs->as.u32 == rt->as.u32) cpu->pc.as.i32 += inst.imm - 4;
 }
 
-I_INST(blez) {}
+I_INST(blez) {
+    // PC is already incremented by 4, so if jump then undo the increment
+    if (rs->as.u32 <= 0) cpu->pc.as.i32 += inst.imm - 4;
+}
 
-I_INST(bne) {}
+I_INST(bne) {
+    // PC is already incremented by 4, so if jump then undo the increment
+    if (rs->as.u32 != rt->as.u32) cpu->pc.as.i32 += inst.imm - 4;
+}
 
-I_INST(bgtz) {}
+I_INST(bgtz) {
+    // PC is already incremented by 4, so if jump then undo the increment
+    if (rs->as.u32 > 0) cpu->pc.as.i32 += inst.imm - 4;
+}
 
 I_INST(lb) {
     rt->as.i32 = *(int8_t*)(cpu->memory + rs->as.u32 + inst.imm);
