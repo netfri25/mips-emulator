@@ -241,9 +241,10 @@ I_INST(sw) {
 #pragma GCC diagnostic pop
 
 static inline void cpu_execute_r(struct Cpu* self, struct RInst inst) {
-    struct Register* rs = &self->registers[inst.rs];
-    struct Register* rt = &self->registers[inst.rt];
-    struct Register* rd = &self->registers[inst.rd];
+    struct Register zero = {0};
+    struct Register* rs = inst.rs == Reg_zero ? &zero : &self->registers[inst.rs];
+    struct Register* rt = inst.rt == Reg_zero ? &zero : &self->registers[inst.rt];
+    struct Register* rd = inst.rd == Reg_zero ? &zero : &self->registers[inst.rd];
 
     switch (inst.funct) {
 #define INST_I(_name, _opcode, _funct)
@@ -268,8 +269,9 @@ static inline void cpu_execute_j(struct Cpu* self, struct JInst inst) {
 }
 
 static inline void cpu_execute_i(struct Cpu* self, struct IInst inst) {
-    struct Register* rs = &self->registers[inst.rs];
-    struct Register* rt = &self->registers[inst.rt];
+    struct Register zero = {0};
+    struct Register* rs = inst.rs == Reg_zero ? &zero : &self->registers[inst.rs];
+    struct Register* rt = inst.rt == Reg_zero ? &zero : &self->registers[inst.rt];
 
     switch (inst.opcode) {
 #define INST_I(_name, _opcode, _funct) case Opcode_##_name: cpu_execute_I_##_name(self, rs, rt, inst); break;
