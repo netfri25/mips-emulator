@@ -4,10 +4,6 @@
 #include <assert.h>
 #include <stdio.h>
 
-bool opcode_is_i(enum Opcode opcode) {
-    return !opcode_is_r(opcode) && !opcode_is_j(opcode);
-}
-
 bool opcode_is_j(enum Opcode opcode) {
     return opcode == Opcode_j || opcode == Opcode_jal;
 }
