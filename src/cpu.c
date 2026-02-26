@@ -280,6 +280,16 @@ INSTRUCTIONS
     }
 }
 
+struct Inst cpu_fetch(struct Cpu* self) {
+    struct Inst const inst = self->next_inst;
+
+    void* inst_ptr = self->memory + self->pc.as.u32;
+    self->next_inst = *(struct Inst*) inst_ptr;
+    self->pc.as.u32 += 4;
+
+    return inst;
+}
+
 void cpu_execute(struct Cpu* self, struct Inst inst) {
     if (opcode_is_r(inst.opcode))  cpu_execute_r(self, inst.r);
     if (opcode_is_j(inst.opcode))  cpu_execute_j(self, inst.j);
