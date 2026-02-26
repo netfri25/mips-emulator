@@ -298,7 +298,7 @@ struct Inst cpu_fetch(struct Cpu* self) {
 }
 
 void cpu_execute(struct Cpu* self, struct Inst inst) {
-    if (opcode_is_r(inst.opcode))  cpu_execute_r(self, inst.r);
-    if (opcode_is_j(inst.opcode))  cpu_execute_j(self, inst.j);
-    else                           cpu_execute_i(self, inst.i);
+    if (opcode_is_r(inst.opcode))       cpu_execute_r(self, inst.r);
+    else if (opcode_is_j(inst.opcode))  cpu_execute_j(self, inst.j);
+    else                                cpu_execute_i(self, inst.i);
 }
