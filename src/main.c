@@ -1,41 +1,75 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <errno.h>
 
-
+#include "cpu.h"
 #include "instruction.h"
 
 
-int main(void) {
-    struct Inst inst_i = {
-        .i = {
-            .opcode = Opcode_lhu,
-            .rs = Reg_a0,
-            .rt = Reg_a1,
-            .imm = 0x1234,
-        },
-    };
-    print_inst(inst_i);
-    putchar('\n');
+#define KB 1024
+#define MB (1024*KB)
+#define MEMORY_SIZE (1*MB)
 
-    struct Inst inst_r = {
-        .opcode = Opcode_R,
-        .r = {
-            .rd = Reg_a0,
-            .rs = Reg_a1,
-            .rt = Reg_a2,
-            .funct = Funct_xor,
+char* shift_args(int* argc, char*** argv) {
+    if (*argc <= 0) return NULL;
+    char* arg = **argv;
+    *argv += 1;
+    *argc -= 1;
+    return arg;
+}
+
+bool read_file(char* path, uint8_t* target, size_t amount) {
+    FILE* file = fopen(path, "rb");
+    if (NULL == file) {
+        fprintf(stderr, "unable to open %s: %s", path, strerror(errno));
+        return false;
+    }
+
+    fread(target, amount, 1, file);
+
+    fclose(file);
+    return true;
+}
+
+int main(int argc, char** argv) {
+    char* program_name = shift_args(&argc, &argv);
+    char* path = shift_args(&argc, &argv);
+
+    if (path == NULL || argc != 0) {
+        fprintf(stderr, "usage: %s <program.bin>\n", program_name);
+        return 1;
+    }
+
+    uint8_t* memory = calloc(MEMORY_SIZE, sizeof *memory);
+    if (!read_file(path, memory, MEMORY_SIZE)) {
+        free(memory);
+        return 1;
+    }
+
+    struct Cpu* cpu = malloc(sizeof *cpu);
+    cpu_init(cpu, memory);
+
+    uint32_t prev_pc = 0;
+    do {
+        printf("PC: %04x\n", prev_pc);
+        prev_pc = cpu->pc.as.u32;
+        struct Inst inst = cpu_fetch(cpu);
+
+        printf("data: ");
+        for (size_t i = 0; i < 4; i++) {
+            printf("%02x ", inst.bytes[i]);
         }
-    };
-    print_inst(inst_r);
-    putchar('\n');
+        putchar('\n');
 
-    struct Inst inst_j = {
-        .j = {
-            .opcode = Opcode_jal,
-            .address = 0x1234567,
-        }
-    };
-    print_inst(inst_j);
-    putchar('\n');
+        printf("inst: ");
+        print_inst(inst);
+        putchar('\n');
 
+        cpu_execute(cpu, inst);
+    } while (EOF != getchar());
+
+    free(cpu);
+    free(memory);
     return 0;
 }
