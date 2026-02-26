@@ -137,6 +137,8 @@ J_INST(j) {
 }
 
 J_INST(jal) {
+    cpu->registers[Reg_ra] = cpu->pc;
+    cpu->pc.as.u32 = (cpu->pc.as.u32 & 0xf0000000) | inst.address << 2;
 }
 
 
