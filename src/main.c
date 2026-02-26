@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
     }
 
     struct Cpu* cpu = malloc(sizeof *cpu);
-    cpu_init(cpu, memory);
+    cpu_init(cpu, memory, MEMORY_SIZE);
 
     uint32_t prev_pc = 0;
     do {

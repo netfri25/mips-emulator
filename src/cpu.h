@@ -33,7 +33,7 @@ struct Cpu {
 
 
 // initialize the CPU
-void cpu_init(struct Cpu* self, uint8_t* memory);
+void cpu_init(struct Cpu* self, uint8_t* memory, uint32_t memory_size);
 
 // fetch an instruction. increments PC
 // this doesn't actually return the current instruction, but the instruction that was fetched before it.

@@ -1,14 +1,31 @@
 #include "cpu.h"
 #include "instruction.h"
+#include "register.h"
 
 #include <string.h>
 #include <assert.h>
 
 
-void cpu_init(struct Cpu* self, uint8_t* memory) {
+void cpu_init(struct Cpu* self, uint8_t* memory, uint32_t memory_size) {
     memset(self, 0, sizeof *self);
     self->memory = memory;
+    self->registers[Reg_sp].as.u32 = memory_size - 4;
 }
+
+
+static inline int32_t sign_extend(uint16_t imm) {
+    return (int32_t) *(int16_t*) &imm;
+}
+
+static inline uint8_t* cpu_memory_at(struct Cpu* cpu, struct Register* ptr, uint16_t offset) {
+    int32_t index = ptr->as.i32 + sign_extend(offset);
+    return cpu->memory + index;
+}
+
+static inline void cpu_jump_offset(struct Cpu* cpu, uint16_t imm) {
+    cpu->pc.as.i32 += (sign_extend(imm) << 2) - 4;
+}
+
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
@@ -144,21 +161,15 @@ J_INST(jal) {
 
 
 I_INST(addi) {
-    uint16_t imm = inst.imm;
-    rt->as.i32 = rs->as.i32 + (int32_t) *(int16_t*)&imm;
+    rt->as.i32 = rs->as.i32 + sign_extend(inst.imm);
 }
 
 I_INST(addiu) {
-    rt->as.u32 = rs->as.u32 + (uint32_t) inst.imm;
+    rt->as.i32 = rs->as.i32 + sign_extend(inst.imm);
 }
 
 I_INST(andi) {
     rt->as.u32 = rs->as.u32 & inst.imm;
-}
-
-static inline void cpu_jump_offset(struct Cpu* cpu, uint16_t imm) {
-    int32_t const offset = (int32_t) *(int16_t*)&imm << 2;
-    cpu->pc.as.i32 += offset - 4;
 }
 
 I_INST(beq) {
@@ -182,15 +193,15 @@ I_INST(bgtz) {
 }
 
 I_INST(lb) {
-    rt->as.i32 = *(int8_t*)(cpu->memory + rs->as.u32 + inst.imm);
+    rt->as.i32 = *(int8_t*)cpu_memory_at(cpu, rs, inst.imm);
 }
 
 I_INST(lbu) {
-    rt->as.u32 = *(uint8_t*)(cpu->memory + rs->as.u32 + inst.imm);
+    rt->as.u32 = (uint32_t) *(uint8_t*)cpu_memory_at(cpu, rs, inst.imm) << 24;
 }
 
 I_INST(lhu) {
-    rt->as.u32 = *(uint16_t*)(cpu->memory + rs->as.u32 + inst.imm);
+    rt->as.u32 = (uint32_t) *(uint16_t*)cpu_memory_at(cpu, rs, inst.imm) << 16;
 }
 
 I_INST(lui) {
@@ -198,11 +209,11 @@ I_INST(lui) {
 }
 
 I_INST(lw) {
-    rt->as.u32 = *(uint32_t*)(cpu->memory + rs->as.u32 + inst.imm);
+    rt->as.u32 = *(uint32_t*)cpu_memory_at(cpu, rs, inst.imm);
 }
 
 I_INST(lh) {
-    rt->as.u32 = *(uint16_t*)(cpu->memory + rs->as.u32 + inst.imm);
+    rt->as.u32 = *(uint16_t*)cpu_memory_at(cpu, rs, inst.imm);
 }
 
 I_INST(ori) {
@@ -214,11 +225,11 @@ I_INST(xori) {
 }
 
 I_INST(sb) {
-    *(uint8_t*)(cpu->memory + rs->as.u32 + inst.imm) = rt->as.u32;
+    *(uint8_t*)cpu_memory_at(cpu, rs, inst.imm) = rt->as.u32;
 }
 
 I_INST(sh) {
-    *(uint16_t*)(cpu->memory + rs->as.u32 + inst.imm) = rt->as.u32;
+    *(uint16_t*)cpu_memory_at(cpu, rs, inst.imm) = rt->as.u32;
 }
 
 I_INST(slti) {
@@ -231,7 +242,7 @@ I_INST(sltiu) {
 }
 
 I_INST(sw) {
-    *(uint32_t*)(cpu->memory + rs->as.u32 + inst.imm) = rt->as.u32;
+    *(uint32_t*)cpu_memory_at(cpu, rs, inst.imm) = rt->as.u32;
 }
 
 
