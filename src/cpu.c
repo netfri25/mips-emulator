@@ -175,8 +175,16 @@ I_INST(lw) {
     rt->as.u32 = *(uint32_t*)(cpu->memory + rs->as.u32 + inst.imm);
 }
 
+I_INST(lh) {
+    rt->as.u32 = *(uint16_t*)(cpu->memory + rs->as.u32 + inst.imm);
+}
+
 I_INST(ori) {
     rt->as.u32 = rs->as.u32 | inst.imm;
+}
+
+I_INST(xori) {
+    rt->as.u32 = rs->as.u32 ^ inst.imm;
 }
 
 I_INST(sb) {
