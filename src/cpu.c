@@ -41,9 +41,14 @@ R_INST(divu) {
     cpu->hilo.hi.as.u32 = rs->as.u32 % rt->as.u32;
 }
 
-R_INST(jalr) {}
+R_INST(jalr) {
+    rd->as.u32 = cpu->pc.as.u32 + 4;
+    cpu->pc = *rs;
+}
 
-R_INST(jr) {}
+R_INST(jr) {
+    cpu->pc = *rs;
+}
 
 R_INST(mfhi) {
     rd->as.u32 = cpu->hilo.hi.as.u32;
