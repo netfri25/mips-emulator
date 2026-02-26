@@ -92,35 +92,39 @@ INSTRUCTIONS
 
 
 struct IInst {
-    enum Opcode opcode : 6;
-    enum RegId rs : 5;
-    enum RegId rt : 5;
     uint16_t imm : 16;
+    enum RegId rt : 5;
+    enum RegId rs : 5;
+    enum Opcode opcode : 6;
 } __attribute__((packed));
 
 
 struct RInst {
-    enum Opcode : 6;
-    enum RegId rs : 5;
-    enum RegId rt : 5;
-    enum RegId rd : 5;
-    uint16_t shamt : 5;
     enum Funct funct : 6;
+    uint16_t shamt : 5;
+    enum RegId rd : 5;
+    enum RegId rt : 5;
+    enum RegId rs : 5;
+    enum Opcode : 6;
 } __attribute__((packed));
 
 
 struct JInst {
-    enum Opcode opcode : 6;
     uint32_t address : 26;
+    enum Opcode opcode : 6;
 } __attribute__((packed));
 
 
 struct Inst {
     union {
-        enum Opcode opcode : 6;
+        struct {
+            uint32_t : 26;
+            enum Opcode opcode : 6;
+        };
         struct JInst j;
         struct IInst i;
         struct RInst r;
+        uint8_t bytes[4];
     } __attribute__((packed));
 } __attribute__((packed));
 
