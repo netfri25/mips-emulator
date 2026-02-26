@@ -55,7 +55,7 @@ R_INST(mfhi) {
 }
 
 R_INST(mthi) {
-    assert(false && "find this instruction");
+    cpu->hilo.hi.as.u32 = rs->as.u32;
 }
 
 R_INST(mflo) {
@@ -63,7 +63,7 @@ R_INST(mflo) {
 }
 
 R_INST(mtlo) {
-    assert(false && "find this instruction");
+    cpu->hilo.lo.as.u32 = rs->as.u32;
 }
 
 R_INST(mult) {
