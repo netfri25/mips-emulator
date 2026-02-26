@@ -42,12 +42,12 @@ R_INST(divu) {
 }
 
 R_INST(jalr) {
-    rd->as.u32 = cpu->pc.as.u32 + 4;
-    cpu->pc = *rs;
+    *rd = cpu->pc;
+    cpu->pc.as.u32 = rs->as.u32 - 4;
 }
 
 R_INST(jr) {
-    cpu->pc = *rs;
+    cpu->pc.as.u32 = rs->as.u32 - 4;
 }
 
 R_INST(mfhi) {
