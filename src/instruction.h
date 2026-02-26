@@ -5,49 +5,63 @@
 
 
 #define INSTRUCTIONS \
+    /* data transfer */ \
+    INST(lb,I,0x20,NA) \
+    INST(lh,I,0x21,NA) \
+    INST(lw,I,0x23,NA) \
+    INST(lbu,I,0x24,NA) \
+    INST(lhu,I,0x25,NA) \
+    INST(sb,I,0x28,NA) \
+    INST(sh,I,0x29,NA) \
+    INST(sw,I,0x2B,NA) \
+    /* arithmetic, logical operation, test and set */ \
     INST(addi,I,0x08,NA) \
     INST(addiu,I,0x09,NA) \
+    INST(slti,I,0x0A,NA) \
+    INST(sltiu,I,0x0B,NA) \
     INST(andi,I,0x0C,NA) \
+    INST(ori,I,0x0D,NA) \
+    INST(xori,I,0x0E,NA) \
+    INST(lui,I,0x0F,NA) \
     INST(beq,I,0x04,NA) \
     INST(blez,I,0x06,NA) \
     INST(bne,I,0x05,NA) \
     INST(bgtz,I,0x07,NA) \
-    INST(lb,I,0x20,NA) \
-    INST(lbu,I,0x24,NA) \
-    INST(lhu,I,0x25,NA) \
-    INST(lui,I,0x0F,NA) \
-    INST(lw,I,0x23,NA) \
-    INST(ori,I,0x0D,NA) \
-    INST(sb,I,0x28,NA) \
-    INST(sh,I,0x29,NA) \
-    INST(slti,I,0x0A,NA) \
-    INST(sltiu,I,0x0B,NA) \
-    INST(sw,I,0x2B,NA) \
+    /* jumps */ \
     INST(j,J,0x02,NA) \
     INST(jal,J,0x03,NA) \
-    INST(add,R,0x00,0x20) \
-    INST(addu,R,0x00,0x21) \
-    INST(and,R,0x00,0x24) \
-    INST(div,R,0x00,0x1A) \
-    INST(divu,R,0x00,0x1B) \
-    INST(jalr,R,0x00,0x09) \
-    INST(jr,R,0x00,0x08) \
+    /* shift operations */ \
+    INST(sll,R,0x00,0x00) \
+    INST(srl,R,0x00,0x02) \
+    INST(sra,R,0x00,0x03) \
+    INST(sllv,R,0x00,0x04) \
+    INST(srlv,R,0x00,0x06) \
+    INST(srav,R,0x00,0x07) \
+    /* multiplication unit instructions */ \
     INST(mfhi,R,0x00,0x10) \
     INST(mthi,R,0x00,0x11) \
     INST(mflo,R,0x00,0x12) \
     INST(mtlo,R,0x00,0x13) \
     INST(mult,R,0x00,0x18) \
     INST(multu,R,0x00,0x19) \
-    INST(nor,R,0x00,0x27) \
-    INST(xor,R,0x00,0x26) \
-    INST(or,R,0x00,0x25) \
-    INST(slt,R,0x00,0x2A) \
-    INST(sltu,R,0x00,0x2B) \
-    INST(sll,R,0x00,0x00) \
-    INST(srl,R,0x00,0x02) \
-    INST(sra,R,0x00,0x03) \
+    INST(div,R,0x00,0x1A) \
+    INST(divu,R,0x00,0x1B) \
+    /* arithmetic, logical operations */ \
+    INST(add,R,0x00,0x20) \
+    INST(addu,R,0x00,0x21) \
     INST(sub,R,0x00,0x22) \
     INST(subu,R,0x00,0x23) \
+    INST(and,R,0x00,0x24) \
+    INST(or,R,0x00,0x25) \
+    INST(xor,R,0x00,0x26) \
+    INST(nor,R,0x00,0x27) \
+    /* test set operations */ \
+    INST(slt,R,0x00,0x2A) \
+    INST(sltu,R,0x00,0x2B) \
+    /* jumps, system call */ \
+    INST(jr,R,0x00,0x08) \
+    INST(jalr,R,0x00,0x09) \
+    INST(sysc,R,0x00,0x0c) \
 
 
 enum Opcode : uint16_t {

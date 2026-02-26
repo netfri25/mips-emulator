@@ -17,8 +17,6 @@ void cpu_init(struct Cpu* self, uint8_t* memory) {
 #define I_INST(_name) static inline void cpu_execute_I_##_name(struct Cpu* cpu, struct Register* rs, struct Register* rt, struct IInst inst)
 
 // TODO: CPU exceptions
-// TODO: sllv, srlv, srav
-// TODO: lh, lw
 
 
 R_INST(add) {
