@@ -93,12 +93,24 @@ R_INST(sll) {
     rd->as.u32 = rt->as.u32 << inst.shamt;
 }
 
+R_INST(sllv) {
+    rd->as.u32 = rt->as.u32 << rs->as.u32;
+}
+
 R_INST(srl) {
     rd->as.u32 = rt->as.u32 >> inst.shamt;
 }
 
+R_INST(srlv) {
+    rd->as.u32 = rt->as.u32 >> rs->as.u32;
+}
+
 R_INST(sra) {
     rd->as.i32 = rt->as.i32 >> inst.shamt;
+}
+
+R_INST(srav) {
+    rd->as.i32 = rt->as.i32 >> rs->as.u32;
 }
 
 R_INST(sub) {
