@@ -10,6 +10,8 @@ void cpu_init(struct Cpu* self, uint8_t* memory) {
     self->memory = memory;
 }
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
 #define R_INST(_name) static inline void cpu_execute_R_##_name(struct Cpu* cpu, struct Register* rs, struct Register* rt, struct Register* rd, struct RInst inst)
 #define J_INST(_name) static inline void cpu_execute_J_##_name(struct Cpu* cpu, struct JInst inst)
 #define I_INST(_name) static inline void cpu_execute_I_##_name(struct Cpu* cpu, struct Register* rs, struct Register* rt, struct IInst inst)
@@ -192,6 +194,7 @@ I_INST(sw) {
 #undef I_INST
 #undef J_INST
 #undef R_INST
+#pragma GCC diagnostic pop
 
 static inline void cpu_execute_r(struct Cpu* self, struct RInst inst) {
     struct Register* rs = &self->registers[inst.rs];
